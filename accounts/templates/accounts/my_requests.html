@@ -1,0 +1,317 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Internship Requests</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            color: #333;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            background-color: #1e293b;
+            color: white;
+            padding: 18px 8%;
+        }
+
+        .navbar h2 {
+            font-size: 22px;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* Page Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            color: #1e293b;
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            text-decoration: none;
+            padding: 11px 18px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background-color: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: #334155;
+        }
+
+        .btn-secondary:hover {
+            background-color: #cbd5e1;
+        }
+
+        /* Request Card */
+        .request-card {
+            background-color: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 18px;
+        }
+
+        .request-card h3 {
+            color: #1e293b;
+            font-size: 19px;
+            margin-bottom: 15px;
+        }
+
+        .request-info {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .request-info strong {
+            color: #334155;
+        }
+
+        /* Status Badges */
+        .status {
+            display: inline-block;
+            padding: 6px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .pending {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .approved {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .rejected {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Empty State */
+        .empty-state {
+            background-color: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 45px 20px;
+            text-align: center;
+        }
+
+        .empty-state h3 {
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .footer a {
+            color: #2563eb;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        .footer p {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 25px auto;
+            }
+
+            .page-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .page-header h1 {
+                font-size: 23px;
+            }
+
+            .request-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <div class="navbar">
+        <h2>SmartInternship</h2>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+
+        <!-- Page Header -->
+        <div class="page-header">
+
+            <div>
+                <h1>My Internship Requests</h1>
+
+                <p>
+                    View and track the status of your internship applications.
+                </p>
+            </div>
+
+            <a href="{% url 'create_request' %}"
+               class="btn btn-primary">
+                + Create New Request
+            </a>
+
+        </div>
+
+        <!-- Request List -->
+        {% for item in requests %}
+
+            <div class="request-card">
+
+                <h3>{{ item.company_name }}</h3>
+
+                <p class="request-info">
+                    <strong>Position:</strong>
+                    {{ item.position }}
+                </p>
+
+                <p class="request-info">
+                    <strong>Status:</strong>
+
+                    {% if item.status == 'Pending' %}
+
+                        <span class="status pending">
+                            Pending
+                        </span>
+
+                    {% elif item.status == 'Approved' %}
+
+                        <span class="status approved">
+                            Approved
+                        </span>
+
+                    {% elif item.status == 'Rejected' %}
+
+                        <span class="status rejected">
+                            Rejected
+                        </span>
+
+                    {% else %}
+
+                        <span class="status pending">
+                            {{ item.status }}
+                        </span>
+
+                    {% endif %}
+
+                </p>
+
+                <p class="request-info">
+                    <strong>Submitted:</strong>
+                    {{ item.created_at|date:"d M Y, H:i" }}
+                </p>
+
+            </div>
+
+        {% empty %}
+
+            <!-- Empty State -->
+            <div class="empty-state">
+
+                <h3>No Internship Requests Yet</h3>
+
+                <p>
+                    You have not submitted any internship requests.
+                    Create your first request to get started.
+                </p>
+
+                <a href="{% url 'create_request' %}"
+                   class="btn btn-primary">
+                    Create Internship Request
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+        <!-- Footer -->
+        <div class="footer">
+
+            <a href="{% url 'dashboard' %}">
+                ← Back to Dashboard
+            </a>
+
+            <p>SmartInternship Management System</p>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

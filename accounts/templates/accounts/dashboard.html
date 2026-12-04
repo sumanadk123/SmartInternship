@@ -1,22 +1,359 @@
+
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Smart Internship - Dashboard</title>
+    <title>{{ dashboard_title }}</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            color: #333;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            background-color: #1e293b;
+            color: white;
+            padding: 18px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar h2 {
+            font-size: 22px;
+        }
+
+        .navbar span {
+            font-size: 14px;
+            color: #cbd5e1;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* Welcome Section */
+        .welcome {
+            margin-bottom: 30px;
+        }
+
+        .welcome h1 {
+            font-size: 28px;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            color: #64748b;
+            font-size: 15px;
+        }
+
+        /* Dashboard Card */
+        .dashboard-card {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 25px;
+        }
+
+        .dashboard-card h2 {
+            color: #1e293b;
+            font-size: 21px;
+            margin-bottom: 12px;
+        }
+
+        .dashboard-card p {
+            color: #64748b;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+/* Admin Dashboard Cards */
+.admin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+    margin-top: 20px;
+}
+
+.admin-card {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 22px;
+}
+
+.admin-card h4 {
+    color: #1e293b;
+    font-size: 17px;
+    margin-bottom: 12px;
+}
+
+.admin-card p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 65px;
+    margin-bottom: 18px;
+}
+
+.admin-card .btn {
+    display: inline-block;
+}
+
+
+        /* Role Badge */
+        .role {
+            display: inline-block;
+            background-color: #dbeafe;
+            color: #1d4ed8;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-top: 12px;
+        }
+
+        /* Action Links */
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .btn {
+            display: inline-block;
+            text-decoration: none;
+            padding: 11px 18px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background-color: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: #334155;
+        }
+
+        .btn-secondary:hover {
+            background-color: #cbd5e1;
+        }
+
+        /* Footer */
+        .footer {
+            border-top: 1px solid #e2e8f0;
+            padding-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .footer a {
+            color: #2563eb;
+            text-decoration: none;
+            font-size: 14px;
+            margin-right: 18px;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        .logout {
+            color: #dc2626 !important;
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 16px 20px;
+            }
+
+            .container {
+                margin: 25px auto;
+            }
+
+            .welcome h1 {
+                font-size: 23px;
+            }
+
+            .dashboard-card {
+                padding: 22px;
+            }
+
+            .footer {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-    <h1>Welcome to Smart Internship System</h1>
+    <!-- Navigation Bar -->
+    <div class="navbar">
+        <h2>SmartInternship</h2>
+        <span>Internship Management System</span>
+    </div>
 
-    <h2>Dashboard</h2>
+    <!-- Main Content -->
+    <div class="container">
 
-    <p>Welcome, {{ user.username }}!</p>
+        <!-- Welcome Section -->
+        <div class="welcome">
+            <h1>Welcome, {{ user.username }}!</h1>
+            <p>Manage your internship activities from your dashboard.</p>
+            <span class="role">{{ role }}</span>
+        </div>
 
-    <p>Email: {{ user.email }}</p>
+        <!-- Dashboard Section -->
+        <div class="dashboard-card">
 
-    <p>You have successfully logged in.</p>
+            <h2>{{ dashboard_title }}</h2>
 
-    <a href="{% url 'logout' %}">Logout</a>
+            <p>{{ dashboard_message }}</p>
+
+            {% if role == 'Student' %}
+
+                <h3>My Requests</h3>
+
+                <p>View and manage your internship requests.</p>
+
+                <div class="actions">
+                    <a href="{% url 'create_request' %}"
+                       class="btn btn-primary">
+                        Create Internship Request
+                    </a>
+
+                    <a href="{% url 'my_requests' %}"
+                       class="btn btn-secondary">
+                        View My Requests
+                    </a>
+                </div>
+
+            {% elif role == 'Lecturer' %}
+
+                <h3>Review Queue</h3>
+
+                <p>Review and manage student internship applications.</p>
+
+                <div class="actions">
+                    <a href="{% url 'lecturer_requests' %}"
+                       class="btn btn-primary">
+                        Review Requests
+                    </a>
+                </div>
+
+            
+            {% elif role == 'Admin' %}
+
+                <h3>System Administration</h3>
+
+                <p>
+                    Manage internship applications, user accounts,
+                    and system records.
+                </p>
+
+                <div class="admin-grid">
+
+                    <!-- Internship Management -->
+                    <div class="admin-card">
+                        <h4>Internship Records</h4>
+
+                        <p>
+                            View and manage all student internship requests,
+                            including their approval status.
+                        </p>
+
+                        <a href="{{ internship_admin_url }}"
+                        class="btn btn-primary">
+                            Manage Internship Records
+                        </a>
+                    </div>
+
+                    <!-- User Management -->
+                    <div class="admin-card">
+                        <h4>User Management</h4>
+
+                        <p>
+                            View and manage Student, Lecturer,
+                            and Admin accounts.
+                        </p>
+
+                        <a href="{{ user_admin_url }}"
+                        class="btn btn-primary">
+                            Manage Users
+                        </a>
+                    </div>
+
+                    <!-- Django Administration -->
+                    <div class="admin-card">
+                        <h4>System Administration</h4>
+
+                        <p>
+                            Access Django Administration to manage
+                            registered application models and system records.
+                        </p>
+
+                        <a href="/admin/"
+                        class="btn btn-secondary">
+                            Django Administration
+                        </a>
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <p>Your account does not have an assigned role.</p>
+
+            {% endif %}
+
+        </div>
+
+        <!-- Footer Navigation -->
+        <div class="footer">
+
+            <div>
+                <a href="{% url 'profile' %}">My Profile</a>
+
+                <a href="{% url 'logout' %}" class="logout">
+                    Logout
+                </a>
+            </div>
+
+            <span style="color: #94a3b8; font-size: 13px;">
+                SmartInternship System
+            </span>
+
+        </div>
+    </div>
 
 </body>
 </html>

@@ -1,0 +1,435 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Lecturer Review Queue</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            color: #333;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            background-color: #1e293b;
+            color: white;
+            padding: 18px 8%;
+        }
+
+        .navbar h2 {
+            font-size: 22px;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* Page Header */
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            color: #1e293b;
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* Request Card */
+        .request-card {
+            background-color: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .request-card h3 {
+            color: #1e293b;
+            font-size: 20px;
+            margin-bottom: 18px;
+        }
+
+        /* Student Information */
+        .section-title {
+            color: #334155;
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .student-info {
+            background-color: #f8fafc;
+            border-radius: 7px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-item {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .info-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .info-item strong {
+            color: #334155;
+        }
+
+        /* Status Badges */
+        .status {
+            display: inline-block;
+            padding: 6px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .pending {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .approved {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .rejected {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Review Actions */
+        .review-section {
+            border-top: 1px solid #e2e8f0;
+            padding-top: 20px;
+            margin-top: 20px;
+        }
+
+        .review-section p {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .btn {
+            border: none;
+            padding: 11px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-approve {
+            background-color: #16a34a;
+            color: white;
+        }
+
+        .btn-approve:hover {
+            background-color: #15803d;
+        }
+
+        .btn-reject {
+            background-color: #dc2626;
+            color: white;
+        }
+
+        .btn-reject:hover {
+            background-color: #b91c1c;
+        }
+
+        /* Reviewed Information */
+        .reviewed-info {
+            background-color: #f8fafc;
+            border-radius: 7px;
+            padding: 14px;
+            margin-top: 18px;
+        }
+
+        .reviewed-info p {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .reviewed-info p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Empty State */
+        .empty-state {
+            background-color: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 45px 20px;
+            text-align: center;
+        }
+
+        .empty-state h3 {
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .footer a {
+            color: #2563eb;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        .footer p {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 25px auto;
+            }
+
+            .page-header h1 {
+                font-size: 23px;
+            }
+
+            .request-card {
+                padding: 20px;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <div class="navbar">
+        <h2>SmartInternship</h2>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+
+        <!-- Page Header -->
+        <div class="page-header">
+
+            <h1>Internship Request Review Queue</h1>
+
+            <p>
+                Review student internship applications and manage
+                their approval status.
+            </p>
+
+        </div>
+
+        <!-- Request List -->
+        {% for item in requests %}
+
+            <div class="request-card">
+
+                <h3>{{ item.company_name }}</h3>
+
+                <!-- Student Information -->
+                <h4 class="section-title">Student Information</h4>
+
+                <div class="student-info">
+
+                    <p class="info-item">
+                        <strong>Student:</strong>
+                        {{ item.student.username }}
+                    </p>
+
+                    <p class="info-item">
+                        <strong>Student ID:</strong>
+                        {{ item.student.student_id }}
+                    </p>
+
+                    <p class="info-item">
+                        <strong>Faculty:</strong>
+                        {{ item.student.faculty }}
+                    </p>
+
+                    <p class="info-item">
+                        <strong>Position:</strong>
+                        {{ item.position }}
+                    </p>
+
+                </div>
+
+                <!-- Request Status -->
+                <p class="info-item">
+                    <strong>Status:</strong>
+
+                    {% if item.status == 'Pending' %}
+
+                        <span class="status pending">
+                            Pending
+                        </span>
+
+                    {% elif item.status == 'Approved' %}
+
+                        <span class="status approved">
+                            Approved
+                        </span>
+
+                    {% elif item.status == 'Rejected' %}
+
+                        <span class="status rejected">
+                            Rejected
+                        </span>
+
+                    {% else %}
+
+                        <span class="status pending">
+                            {{ item.status }}
+                        </span>
+
+                    {% endif %}
+
+                </p>
+
+                <!-- Review Actions -->
+                <div class="review-section">
+
+                    {% if item.status == 'Pending' %}
+
+                        <p>
+                            This request is waiting for your review.
+                            Please select an action.
+                        </p>
+
+                        <form method="POST"
+                              action="{% url 'review_request' item.id %}">
+
+                            {% csrf_token %}
+
+                            <div class="actions">
+
+                                <button type="submit"
+                                        name="action"
+                                        value="Approved"
+                                        class="btn btn-approve">
+                                    Approve Request
+                                </button>
+
+                                <button type="submit"
+                                        name="action"
+                                        value="Rejected"
+                                        class="btn btn-reject">
+                                    Reject Request
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    {% else %}
+
+                        <p>
+                            This request has already been reviewed.
+                        </p>
+
+                        <div class="reviewed-info">
+
+                            <p>
+                                <strong>Reviewed by:</strong>
+                                {{ item.reviewed_by.username|default:"Not available" }}
+                            </p>
+
+                            <p>
+                                <strong>Review date:</strong>
+                                {{ item.reviewed_at|date:"d M Y, H:i"|default:"Not available" }}
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <!-- Empty State -->
+            <div class="empty-state">
+
+                <h3>No Internship Requests Available</h3>
+
+                <p>
+                    There are currently no internship requests
+                    waiting for review.
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+        <!-- Footer -->
+        <div class="footer">
+
+            <a href="{% url 'dashboard' %}">
+                ← Back to Dashboard
+            </a>
+
+            <p>SmartInternship Management System</p>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
