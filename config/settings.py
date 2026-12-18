@@ -40,7 +40,10 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
+    # Third Party Packages
+    'rest_framework',
     'accounts',
+    'internships',
 ]
 
 AUTH_USER_MODEL = 'accounts.CustomUser'

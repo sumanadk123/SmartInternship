@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from .models import CustomUser
-from .models import InternshipRequest
+from internships.models import InternshipRequest
 
 class StudentRegistrationForm(UserCreationForm):
 
