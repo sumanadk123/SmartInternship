@@ -1,29 +1,47 @@
 
 from rest_framework import serializers
-from .models import InternshipRequest
+from .models import StudentProfile, InternshipRequest
 
 
-class StudentSerializer(serializers.ModelSerializer):
+class StudentProfileSerializer(serializers.ModelSerializer):
 
-    role = serializers.SerializerMethodField()
+    full_name = serializers.CharField(
+        source='user.get_full_name',
+        read_only=True
+    )
+
+    email = serializers.EmailField(
+        source='user.email',
+        read_only=True
+    )
 
     class Meta:
-        model = InternshipRequest._meta.get_field('student').related_model
+        model = StudentProfile
 
         fields = [
-            'username',
+            'id',
+            'student_id',
+            'full_name',
             'email',
-            'role',
+            'gpa',
+            'major',
         ]
 
-    def get_role(self, obj):
-        return list(obj.groups.values_list('name', flat=True))
+    def validate_gpa(self, value):
+        if value < 2.00:
+            raise serializers.ValidationError(
+                "GPA must be at least 2.00 to apply for an internship."
+            )
 
+        return value
 
 
 class InternshipRequestSerializer(serializers.ModelSerializer):
 
-    student = StudentSerializer(read_only=True)
+    student_detail = StudentProfileSerializer(
+        source='student',
+        read_only=True
+    )
 
     class Meta:
         model = InternshipRequest
@@ -31,6 +49,7 @@ class InternshipRequestSerializer(serializers.ModelSerializer):
         fields = [
             'id',
             'student',
+            'student_detail',
             'company_name',
             'position',
             'start_date',
@@ -40,83 +59,18 @@ class InternshipRequestSerializer(serializers.ModelSerializer):
         ]
 
         read_only_fields = [
-            'id',
-            'student',
             'status',
             'created_at',
         ]
-
-        extra_kwargs = {
-            'start_date': {'required': True},
-            'end_date': {'required': True},
-        }
 
     def validate(self, data):
 
-        start_date = data.get(
-            'start_date',
-            self.instance.start_date if self.instance else None
-        )
+        start_date = data.get('start_date')
+        end_date = data.get('end_date')
 
-        end_date = data.get(
-            'end_date',
-            self.instance.end_date if self.instance else None
-        )
-
-        if start_date and end_date:
-            if start_date >= end_date:
-                raise serializers.ValidationError(
-                    "Start date must be earlier than end date."
-                )
+        if start_date and end_date and end_date <= start_date:
+            raise serializers.ValidationError({
+                "end_date": "End date must be strictly after the start date."
+            })
 
         return data
-
-
-    student = StudentSerializer(read_only=True)
-
-    class Meta:
-        model = InternshipRequest
-
-        fields = [
-            'id',
-            'student',
-            'company_name',
-            'position',
-            'start_date',
-            'end_date',
-            'status',
-            'created_at',
-        ]
-
-        read_only_fields = [
-            'id',
-            'student',
-            'status',
-            'created_at',
-        ]
-
-        extra_kwargs = {
-            'start_date': {'required': True},
-            'end_date': {'required': True},
-        }
-
-
-        def validate(self, data):
-
-            start_date = data.get(
-                'start_date',
-                self.instance.start_date if self.instance else None
-            )
-
-            end_date = data.get(
-                'end_date',
-                self.instance.end_date if self.instance else None
-            )
-
-            if start_date and end_date:
-                if start_date >= end_date:
-                    raise serializers.ValidationError(
-                        "Start date must be earlier than end date."
-                    )
-
-            return data

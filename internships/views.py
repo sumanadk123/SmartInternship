@@ -1,30 +1,40 @@
 
-from rest_framework import generics
+from rest_framework import viewsets, status
+from rest_framework.decorators import action
+from rest_framework.response import Response
 
-from .models import InternshipRequest
-from .serializers import InternshipRequestSerializer
+from .models import StudentProfile, InternshipRequest
+from .serializers import (
+    StudentProfileSerializer,
+    InternshipRequestSerializer
+)
 
-class InternshipRequestListCreateView(generics.ListCreateAPIView):
+
+class StudentProfileViewSet(viewsets.ModelViewSet):
+
+    queryset = StudentProfile.objects.all()
+    serializer_class = StudentProfileSerializer
+
+
+class InternshipRequestViewSet(viewsets.ModelViewSet):
+
+    queryset = InternshipRequest.objects.select_related(
+        'student__user'
+    ).all()
 
     serializer_class = InternshipRequestSerializer
 
-    def get_queryset(self):
+    @action(detail=True, methods=['post'], url_path='approve')
+    def approve_request(self, request, pk=None):
 
-        queryset = InternshipRequest.objects.all()
+        internship_req = self.get_object()
 
-        status_filter = self.request.query_params.get('status')
+        internship_req.status = 'APPROVED'
+        internship_req.save()
 
-        if status_filter:
-            queryset = queryset.filter(
-                status__iexact=status_filter
-            )
+        serializer = self.get_serializer(internship_req)
 
-        return queryset
-
-    def perform_create(self, serializer):
-        serializer.save(student=self.request.user)
-
-class InternshipRequestDetailView(generics.RetrieveUpdateDestroyAPIView):
-
-    queryset = InternshipRequest.objects.all()
-    serializer_class = InternshipRequestSerializer
+        return Response({
+            "message": "Internship request successfully approved.",
+            "data": serializer.data
+        }, status=status.HTTP_200_OK)
